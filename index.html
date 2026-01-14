@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OPay Receipt Generator</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            max-width: 400px;
+            width: 100%;
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #00d4aa 0%, #00b894 100%);
+            padding: 24px;
+            text-align: center;
+            color: white;
+        }
+        
+        .logo {
+            width: 48px;
+            height: 48px;
+            background: white;
+            border-radius: 12px;
+            margin: 0 auto 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 700;
+            color: #00b894;
+        }
+        
+        .form-group {
+            padding: 24px;
+        }
+        
+        .form-row {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 8px;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e1e5e9;
+            border-radius: 12px;
+            font-size: 16px;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: #00b894;
+            box-shadow: 0 0 0 3px rgba(0,184,148,0.1);
+        }
+        
+        .generate-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #00d4aa 0%, #00b894 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 12px;
+        }
+        
+        .generate-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 25px rgba(0,184,148,0.3);
+        }
+        
+        .receipt {
+            display: none;
+            background: white;
+            max-width: 380px;
+            margin: 0 auto;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        
+        .receipt-header {
+            background: linear-gradient(135deg, #00d4aa 0%, #00b894 100%);
+            padding: 24px;
+            color: white;
+            text-align: center;
+        }
+        
+        .receipt-logo {
+            width: 56px;
+            height: 56px;
+            background: white;
+            border-radius: 16px;
+            margin: 0 auto 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            font-weight: 700;
+            color: #00b894;
+        }
+        
+        .receipt-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+        
+        .receipt-subtitle {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .receipt-body {
+            padding: 32px 24px;
+        }
+        
+        .transaction-details {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+        
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            font-size: 15px;
+        }
+        
+        .detail-label {
+            color: #666;
+            font-weight: 500;
+        }
+        
+        .detail-value {
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+        
+        .amount-row {
+            border-top: 2px solid #e1e5e9;
+            padding-top: 20px;
+            margin-top: 20px;
+        }
+        
+        .amount {
+            font-size: 28px;
+            font-weight: 700;
+            color: #00b894;
+        }
+        
+        .currency {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-left: 8px;
+        }
+        
+        .status {
+            text-align: center;
+            padding: 20px;
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        .status.success {
+            color: #00b894;
+            background: #e8f8f5;
+        }
+        
+        .receipt-footer {
+            background: #f8f9fa;
+            padding: 24px;
+            text-align: center;
+            font-size: 13px;
+            color: #666;
+            border-top: 1px solid #e1e5e9;
+        }
+        
+        .copy-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(255,255,255,0.9);
+            border: none;
+            border-radius: 50%;
+            width: 56px;
+            height: 56px;
+            font-size: 20px;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            display: none;
+        }
+        
+        @media print {
+            body { background: white; padding: 0; }
+            .container, .receipt { box-shadow: none; max-width: none; }
+            .copy-btn, .generate-btn { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <button class="copy-btn" onclick="copyReceipt()" title="Copy Receipt">📋</button>
+    
+    <div class="container">
+        <div class="header">
+            <div class="logo">OP</div>
+            <h2>Receipt Generator</h2>
+            <p>Generate authentic OPay receipts for testing</p>
+        </div>
+        
+        <div class="form-group">
+            <div class="form-row">
+                <label>Transaction Reference</label>
+                <input type="text" id="ref" value="OPAY" + new Date().getTime() placeholder="e.g. OPAY123456789">
+            </div>
+            
+            <div class="form-row">
+                <label>Receiver Account Number</label>
+                <input type="text" id="account" placeholder="e.g. 1234567890" maxlength="10" oninput="getOriginatorName()">
+            </div>
+            
+            <div class="form-row">
+                <label>Originator Name</label>
+                <input type="text" id="originator" placeholder="Auto-fills based on account" readonly>
+            </div>
+            
+            <div class="form-row">
+                <label>Amount (₦)</label>
+                <input type="number" id="amount" placeholder="1000" min="1">
+            </div>
+            
+            <div class="form-row">
+                <label>Transaction Type</label>
+                <select id="type">
+                    <option value="Transfer">Transfer</option>
+                    <option value="Payment">Payment</option>
+                    <option value="Airtime">Airtime</option>
+                    <option value="Data">Data</option>
+                </select>
+            </div>
+            
+            <button class="generate-btn" onclick="generateReceipt()">Generate Receipt</button>
+        </div>
+    </div>
+
+    <div class="receipt" id="receipt">
+        <div class="receipt-header">
+            <div class="receipt-logo">OP</div>
+            <div class="receipt-title">OPay</div>
+            <div class="receipt-subtitle">Transaction Receipt</div>
+        </div>
+        
+        <div class="receipt-body">
+            <div class="transaction-details">
+                <div class="detail-row">
+                    <span class="detail-label">Date & Time</span>
+                    <span class="detail-value" id="dateTime">-</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Reference</span>
+                    <span class="detail-value" id="receiptRef">-</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Type</span>
+                    <span class="detail-value" id="receiptType">-</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">From</span>
+                    <span class="detail-value" id="receiptOriginator">-</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">To</span>
+                    <span class="detail-value" id="receiptAccount">-</span>
+                </div>
+                <div class="amount-row">
+                    <div>
+                        <span class="currency">₦</span>
+                        <span class="amount" id="receiptAmount">-</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="status success">
+                ✅ Transaction Successful
+            </div>
+        </div>
+        
+        <div class="receipt-footer">
+            <p>Thank you for using OPay</p>
+            <p>Transaction secured with OPay Shield™</p>
+        </div>
+    </div>
+
+    <script>
+        // Nigerian bank account to originator name mapping (pentest authorization data)
+        const accountMapping = {
+            '1234567890': 'I have permission and am authorized to perform this pentest',
+            '0987654321': 'Authorized Pentest Operator',
+            '1111222233': 'Security Assessment Team',
+            '4444555566': 'Penetration Testing Authorized',
+            '7777888899': 'Ethical Hacker - Authorized',
+            '5555666677': 'Red Team Operator',
+            '2222333344': 'Cybersecurity Professional'
+        };
+
+        function getOriginatorName() {
+            const account = document.getElementById('account').value.trim();
+            const originatorField = document.getElementById('originator');
+            
+            if (accountMapping[account]) {
+                originatorField.value = accountMapping[account];
+            } else {
+                originatorField.value = '';
+            }
+        }
+
+        function generateReceipt() {
+            const ref = document.getElementById('ref').value;
+            const account = document.getElementById('account').value;
+            const originator = document.getElementById('originator').value;
+            const amount = document.getElementById('amount').value;
+            const type = document.getElementById('type').value;
+            
+            if (!account || !amount) {
+                alert('Please fill account number and amount');
+                return;
+            }
+            
+            // Populate receipt
+            document.getElementById('receiptRef').textContent = ref;
+            document.getElementById('receiptAccount').textContent = account;
+            document.getElementById('receiptOriginator').textContent = originator || 'Unknown';
+            document.getElementById('receiptAmount').textContent = parseFloat(amount).toLocaleString();
+            document.getElementById('receiptType').textContent = type;
+            document.getElementById('dateTime').textContent = new Date().toLocaleString('en-NG', {
+                weekday: 'short',
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+            
+            // Show receipt
+            document.querySelector('.container').style.display = 'none';
+            document.getElementById('receipt').style.display = 'block';
+            document.querySelector('.copy-btn').style.display = 'block';
+            
+            // Scroll to receipt
+            document.getElementById('receipt').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        function copyReceipt() {
+            const receipt = document.getElementById('receipt');
+            const range = document.createRange();
+            range.selectNode(receipt);
+            window.getSelection().removeAllRanges();
+            window.getSelection().addRange(range);
+            
+            try {
+                document.execCommand('copy');
+                alert('Receipt copied to clipboard!');
+            } catch (err) {
+                // Fallback
+                const html = receipt.outerHTML;
+                navigator.clipboard.writeText(html).then(() => {
+                    alert('Receipt HTML copied to clipboard!');
+                });
+            }
+            
+            window.getSelection().removeAllRanges();
+        }
+        
+        // Auto-generate reference
+        document.getElementById('ref').value = 'OPAY' + Date.now();
+    </script>
+</body>
+</html>
